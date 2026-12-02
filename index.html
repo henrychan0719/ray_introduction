@@ -71,10 +71,12 @@ button { font: inherit; color: inherit; }
 .ticker-group a:hover { color: #fff; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
 .ticker-group time { margin-right: 8px; color: var(--gold); font-variant-numeric: tabular-nums; }
 .ticker-group i { padding: 0 26px; color: var(--gold); font-style: normal; font-size: 11px; }
-.ticker:hover .ticker-track, .ticker.paused .ticker-track { animation-play-state: paused; }
+/* With JS the marquee is driven frame by frame so the wheel can change its speed smoothly. */
+.ticker-js .ticker-track { animation: none; will-change: transform; }
+.ticker-view { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+.ticker-speed { position: absolute; right: max(20px, calc((100% - 1160px) / 2)); top: 50%; z-index: 3; transform: translateY(-50%); padding: 3px 10px; border: 1px solid var(--gold); border-radius: 999px; background: var(--navy); color: #f1e3bd; font: 600 12px/1.4 var(--sans); font-variant-numeric: tabular-nums; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.ticker-speed.visible { opacity: 1; }
 @keyframes ticker { to { transform: translateX(-50%); } }
-.ticker-toggle { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 0 max(20px, calc((100% - 1160px) / 2)) 0 16px; border: 0; background: var(--navy); color: #c9c2b2; font-size: 12px; cursor: pointer; box-shadow: -16px 0 16px var(--navy); }
-.ticker-toggle:hover { color: var(--gold); }
 
 /* Header */
 .site-header { position: sticky; top: 0; z-index: 30; background: var(--white); border-bottom: 1px solid var(--line); }
@@ -241,8 +243,6 @@ button { font: inherit; color: inherit; }
 @media (max-width: 820px) {
   .wrap { width: calc(100% - 40px); }
   .ticker-label { padding-left: 20px; }
-  .ticker-toggle { padding-right: 20px; }
-  .ticker-toggle .label { display: none; }
   .menu-toggle { display: inline-block; }
   .site-nav { display: none; position: absolute; top: 66px; left: 0; right: 0; flex-direction: column; gap: 0; padding: 6px 20px 14px; background: var(--white); border-bottom: 1px solid var(--line); box-shadow: 0 14px 24px rgb(20 35 63 / 8%); }
   .site-nav.is-open { display: flex; }
@@ -308,7 +308,7 @@ html[data-lang="en"] .pull p { font-size: 22px; font-style: italic; }
 
   <div class="ticker" role="region" aria-label="News">
     <p class="ticker-label sc"><span class="zh" lang="zh-Hant">最新消息</span><span class="en" lang="en">News</span></p>
-    <div class="ticker-view">
+    <div class="ticker-view" title="滾動滑鼠滾輪可調整跑馬燈速度 / Scroll to change the speed">
       <div class="ticker-track zh" lang="zh-Hant" style="--dur: 58s">
         <div class="ticker-group"><a href="#g-mamba"><time datetime="2026-09-11">2026.09.11</time>G-Mamba 與 MambaPSA 獲 IET ICETA 2026 接受</a><i aria-hidden="true">✦</i><a href="#for-net"><time datetime="2026-08-15">2026.08.15</time>FoR-Net 獲 ISPACS 2026 接受</a><i aria-hidden="true">✦</i><a href="#mambapsa"><time datetime="2026-07-14">2026.07.14</time>MambaPSA 預印本發表於 arXiv，程式碼同步釋出</a><i aria-hidden="true">✦</i><a href="#deepmine-mamba"><time datetime="2026-06-09">2026.06.09</time>G-Mamba 與 DeepMine-Mamba 預印本發表於 arXiv</a><i aria-hidden="true">✦</i><a href="#for-net"><time datetime="2026-05-04">2026.05.04</time>FoR-Net 預印本發表於 arXiv，並投稿至 ISPACS 2026</a><i aria-hidden="true">✦</i><a href="#dgm-net"><time datetime="2026-04-25">2026.04.25</time>DGM-Net 預印本發表於 arXiv</a><i aria-hidden="true">✦</i></div>
         <div class="ticker-group" aria-hidden="true"><a href="#g-mamba" tabindex="-1"><time datetime="2026-09-11">2026.09.11</time>G-Mamba 與 MambaPSA 獲 IET ICETA 2026 接受</a><i aria-hidden="true">✦</i><a href="#for-net" tabindex="-1"><time datetime="2026-08-15">2026.08.15</time>FoR-Net 獲 ISPACS 2026 接受</a><i aria-hidden="true">✦</i><a href="#mambapsa" tabindex="-1"><time datetime="2026-07-14">2026.07.14</time>MambaPSA 預印本發表於 arXiv，程式碼同步釋出</a><i aria-hidden="true">✦</i><a href="#deepmine-mamba" tabindex="-1"><time datetime="2026-06-09">2026.06.09</time>G-Mamba 與 DeepMine-Mamba 預印本發表於 arXiv</a><i aria-hidden="true">✦</i><a href="#for-net" tabindex="-1"><time datetime="2026-05-04">2026.05.04</time>FoR-Net 預印本發表於 arXiv，並投稿至 ISPACS 2026</a><i aria-hidden="true">✦</i><a href="#dgm-net" tabindex="-1"><time datetime="2026-04-25">2026.04.25</time>DGM-Net 預印本發表於 arXiv</a><i aria-hidden="true">✦</i></div>
@@ -318,7 +318,7 @@ html[data-lang="en"] .pull p { font-size: 22px; font-style: italic; }
         <div class="ticker-group" aria-hidden="true"><a href="#g-mamba" tabindex="-1"><time datetime="2026-09-11">2026.09.11</time>G-Mamba and MambaPSA accepted at IET ICETA 2026</a><i aria-hidden="true">✦</i><a href="#for-net" tabindex="-1"><time datetime="2026-08-15">2026.08.15</time>FoR-Net accepted at ISPACS 2026</a><i aria-hidden="true">✦</i><a href="#mambapsa" tabindex="-1"><time datetime="2026-07-14">2026.07.14</time>MambaPSA preprint released on arXiv, with code</a><i aria-hidden="true">✦</i><a href="#deepmine-mamba" tabindex="-1"><time datetime="2026-06-09">2026.06.09</time>G-Mamba and DeepMine-Mamba preprints released on arXiv</a><i aria-hidden="true">✦</i><a href="#for-net" tabindex="-1"><time datetime="2026-05-04">2026.05.04</time>FoR-Net preprint released on arXiv and submitted to ISPACS 2026</a><i aria-hidden="true">✦</i><a href="#dgm-net" tabindex="-1"><time datetime="2026-04-25">2026.04.25</time>DGM-Net preprint released on arXiv</a><i aria-hidden="true">✦</i></div>
       </div>
     </div>
-    <button type="button" class="ticker-toggle" aria-pressed="false"><span class="icon" aria-hidden="true">❚❚</span><span class="label">暫停</span></button>
+    <span class="ticker-speed" aria-live="polite"></span>
   </div>
 
   <header class="site-header">
@@ -569,8 +569,8 @@ html[data-lang="en"] .pull p { font-size: 22px; font-style: italic; }
   var root = document.documentElement;
   function L() { return root.dataset.lang === 'en' ? 'en' : 'zh'; }
   var TEXT = {
-    zh: { pause: '暫停', play: '播放', copied: '已複製電子郵件地址', copyFail: '無法自動複製，請手動選取', fig: ' 架構圖', title: 'Hsin-Jui Pan（Ray）｜淡江大學電機系 AMOS 實驗室' },
-    en: { pause: 'Pause', play: 'Play', copied: 'Email address copied', copyFail: 'Could not copy automatically; please select the address', fig: ' — architecture figure', title: 'Hsin-Jui Pan (Ray) | AMOS Laboratory, Tamkang University' }
+    zh: { copied: '已複製電子郵件地址', copyFail: '無法自動複製，請手動選取', fig: ' 架構圖', title: 'Hsin-Jui Pan（Ray）｜淡江大學電機系 AMOS 實驗室' },
+    en: { copied: 'Email address copied', copyFail: 'Could not copy automatically; please select the address', fig: ' — architecture figure', title: 'Hsin-Jui Pan (Ray) | AMOS Laboratory, Tamkang University' }
   };
   function t(key) { return TEXT[L()][key]; }
 
@@ -581,8 +581,6 @@ html[data-lang="en"] .pull p { font-size: 22px; font-style: italic; }
     document.title = TEXT[lang].title;
     document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)); });
     document.querySelectorAll('img[data-alt-en]').forEach(function (img) { img.alt = img.getAttribute('data-alt-' + lang); });
-    var tl = document.querySelector('.ticker-toggle .label');
-    if (tl) tl.textContent = document.querySelector('.ticker').classList.contains('paused') ? TEXT[lang].play : TEXT[lang].pause;
     if (save) { try { localStorage.setItem('ray-lang', lang); } catch (_) {} }
   }
   document.querySelectorAll('[data-set-lang]').forEach(function (b) {
@@ -607,16 +605,43 @@ html[data-lang="en"] .pull p { font-size: 22px; font-style: italic; }
   document.addEventListener('click', function (e) { if (!e.target.closest('.site-header')) closeMenu(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('is-open')) { closeMenu(); menu.focus(); } });
 
-  // News ticker: pause / play (WCAG 2.2.2); it also pauses on hover
-  var ticker = document.querySelector('.ticker');
   setLang(L(), false);
-  var tickerBtn = document.querySelector('.ticker-toggle');
-  tickerBtn.addEventListener('click', function () {
-    var paused = ticker.classList.toggle('paused');
-    tickerBtn.setAttribute('aria-pressed', String(paused));
-    tickerBtn.querySelector('.icon').textContent = paused ? '▶' : '❚❚';
-    tickerBtn.querySelector('.label').textContent = paused ? t('play') : t('pause');
-  });
+
+  // News ticker (marquee): moves continuously; the mouse wheel over it changes the speed
+  var ticker = document.querySelector('.ticker');
+  var tracks = Array.prototype.slice.call(document.querySelectorAll('.ticker-track'));
+  var speedTag = ticker.querySelector('.ticker-speed');
+  var BASE = 42;          // px per second at 1x
+  var MAX = 6;            // fastest: 6x
+  var speed = 1;
+  var offset = 0;
+  var last = 0;
+  var tagTimer;
+  root.classList.add('ticker-js');
+  function step(now) {
+    var dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+    last = now;
+    offset += BASE * speed * dt;
+    tracks.forEach(function (track) {
+      if (!track.offsetParent) return;                       // the other language's track is hidden
+      var loop = track.firstElementChild.getBoundingClientRect().width;
+      if (!loop) return;
+      track.style.transform = 'translate3d(' + (-(offset % loop)) + 'px,0,0)';
+    });
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+  ticker.addEventListener('wheel', function (e) {
+    e.preventDefault();                                      // the wheel adjusts the speed instead of scrolling the page
+    var d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (e.deltaMode === 1) d *= 33;                          // line-based wheels
+    speed = Math.round(Math.max(0, Math.min(MAX, speed - d / 400)) * 20) / 20;
+    var en = L() === 'en';
+    speedTag.textContent = speed === 0 ? (en ? 'Stopped' : '已停止') : (en ? 'Speed ' : '速度 ') + speed + '×';
+    speedTag.classList.add('visible');
+    clearTimeout(tagTimer);
+    tagTimer = setTimeout(function () { speedTag.classList.remove('visible'); }, 1200);
+  }, { passive: false });
 
   // Toast + copy email
   var status = document.createElement('div');
